@@ -1,0 +1,60 @@
+@model MaintenanceWebApi.ViewModels.SuperAdmin.UserEditVm
+@{
+    ViewData["Title"] = "Edit User";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<h3>Edit User</h3>
+
+<form method="post" class="card p-3" action="/sa/users/@Model.Id/edit">
+    @Html.AntiForgeryToken()
+    <input type="hidden" asp-for="Id" />
+
+    <div class="mb-3">
+        <label class="form-label">Full Name</label>
+        <input class="form-control" asp-for="FullName" />
+        <span class="text-danger" asp-validation-for="FullName"></span>
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">Email</label>
+        <input class="form-control" asp-for="Email" />
+        <span class="text-danger" asp-validation-for="Email"></span>
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">Role</label>
+        <select class="form-select" asp-for="Role">
+            @foreach (var r in Model.RoleOptions)
+            {
+                <option value="@r" selected="@(Model.Role == r)">@r</option>
+            }
+        </select>
+        <span class="text-danger" asp-validation-for="Role"></span>
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">Tenant</label>
+        <select class="form-select" asp-for="TenantId">
+            @foreach (var t in Model.TenantOptions)
+            {
+                <option value="@t.Id" selected="@(Model.TenantId == t.Id)">@t.Name (@t.Slug) @(t.IsActive ? "" : "[inactive]")</option>
+            }
+        </select>
+        <span class="text-danger" asp-validation-for="TenantId"></span>
+    </div>
+
+    <div class="form-check mb-3">
+        <input class="form-check-input" asp-for="IsActive" />
+        <label class="form-check-label" asp-for="IsActive">Active</label>
+    </div>
+
+    <div class="d-flex gap-2">
+        <button class="btn btn-primary" type="submit">Save</button>
+        <a class="btn btn-outline-secondary" href="/sa/users">Cancel</a>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

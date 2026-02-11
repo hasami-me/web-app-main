@@ -1,0 +1,23 @@
+@model MaintenanceWebApi.ViewModels.Admin.CreateUserVm
+@{
+    ViewData["Title"] = "Create User";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+<h1 class="h4 mb-3">Create User</h1>
+<form method="post" action="/admin/users/new">
+    @Html.AntiForgeryToken()
+    <input asp-for="FullName" class="form-control mb-2" placeholder="Full name" />
+    <input asp-for="Email" class="form-control mb-2" placeholder="Email" />
+    <input asp-for="Password" type="password" class="form-control mb-2" placeholder="Password" />
+    <select asp-for="Role" class="form-select mb-2">
+        @foreach (var r in Model.RoleOptions)
+        {
+            <option value="@r">@r</option>
+        }
+    </select>
+    <div class="form-check mb-3">
+        <input asp-for="IsActive" class="form-check-input" />
+        <label asp-for="IsActive" class="form-check-label">Active</label>
+    </div>
+    <button class="btn btn-primary">Create</button>
+</form>

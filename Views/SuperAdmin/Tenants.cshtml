@@ -1,0 +1,52 @@
+@model List<MaintenanceWebApi.Models.Tenant>
+@{
+    ViewData["Title"] = "Tenants";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<h3>Tenants</h3>
+
+@if (TempData["Ok"] is string ok)
+{
+    <div class="alert alert-success">@ok</div>
+}
+@if (TempData["Err"] is string err)
+{
+    <div class="alert alert-danger">@err</div>
+}
+
+<table class="table table-sm table-striped align-middle">
+    <thead>
+        <tr>
+            <th>Id</th>
+            <th>Name</th>
+            <th>Slug</th>
+            <th>Active</th>
+            <th>Created</th>
+            <th style="width: 220px;">Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+    @foreach (var t in Model)
+    {
+        <tr>
+            <td>@t.Id</td>
+            <td>@t.Name</td>
+            <td>@t.Slug</td>
+            <td>@(t.IsActive ? "Yes" : "No")</td>
+            <td>@t.CreatedAt.ToString("yyyy-MM-dd")</td>
+            <td class="d-flex gap-2">
+                <a class="btn btn-sm btn-outline-primary" href="/sa/tenants/@t.Id/edit">Edit</a>
+                <form method="post" action="/sa/tenants/@t.Id/toggle">
+                    @Html.AntiForgeryToken()
+                    <button class="btn btn-sm @(t.IsActive ? "btn-outline-danger" : "btn-outline-success")"
+                            type="submit"
+                            onclick="return confirm('Are you sure?');">
+                        @(t.IsActive ? "Deactivate" : "Activate")
+                    </button>
+                </form>
+            </td>
+        </tr>
+    }
+    </tbody>
+</table>

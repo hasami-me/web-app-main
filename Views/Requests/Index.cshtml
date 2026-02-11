@@ -1,0 +1,97 @@
+﻿@using MaintenanceWebApi.Helpers
+@model List<MaintenanceWebApi.ViewModels.Requests.RequestListItemVm>
+
+@{
+    ViewData["Title"] = "Requests";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    var q = ViewBag.Q as string;
+    var selectedStatus = ViewBag.Status as string;
+    var statusOptions = ViewBag.StatusOptions as List<string> ?? new List<string>();
+}
+
+<div class="d-flex align-items-center justify-content-between mb-3">
+    <div>
+        <h1 class="h4 mb-0">Maintenance Requests</h1>
+        <div class="text-secondary small">Showing @Model.Count item(s)</div>
+    </div>
+    <div class="d-flex gap-2">
+        <a class="btn btn-primary btn-sm" href="@Context.TenantPath("requests/new")">New Request</a>
+    </div>
+</div>
+
+<form method="get" action="@Context.TenantPath("requests")" class="row g-2 align-items-end mb-3">
+    <div class="col-12 col-md-6">
+        <label class="form-label">Search</label>
+        <input name="q" value="@q" class="form-control" placeholder="Title, description, location..." />
+    </div>
+
+    <div class="col-12 col-md-3">
+        <label class="form-label">Status</label>
+        <select name="status" class="form-select">
+            <option value="">All</option>
+            @foreach (var s in statusOptions)
+            {
+                <option value="@s" selected="@(s == selectedStatus)">@s</option>
+            }
+        </select>
+    </div>
+
+    <div class="col-12 col-md-3 d-flex gap-2">
+        <button class="btn btn-dark w-100" type="submit">Filter</button>
+        <a class="btn btn-outline-secondary w-100" href="@Context.TenantPath("requests")">Reset</a>
+    </div>
+</form>
+
+<div class="card shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th style="width: 90px;">ID</th>
+                    <th>Title</th>
+                    <th style="width: 160px;">Category</th>
+                    <th style="width: 140px;">Priority</th>
+                    <th style="width: 140px;">Status</th>
+                    <th style="width: 220px;">Requested By</th>
+                    <th style="width: 180px;">Created</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.Count == 0)
+                {
+                    <tr>
+                        <td colspan="7" class="text-center py-4 text-secondary">
+                            No requests found.
+                        </td>
+                    </tr>
+                }
+                else
+                {
+                    foreach (var r in Model)
+                    {
+                        <tr>
+                            <td class="text-muted">#@r.Id</td>
+                            <td>
+                                <div class="fw-semibold">@r.Title</div>
+                                @if (!string.IsNullOrWhiteSpace(r.Location))
+                                {
+                                    <div class="text-secondary small">@r.Location</div>
+                                }
+
+                                <a class="small" href="@Context.TenantPath($"requests/{r.Id}")">View</a>
+                            </td>
+                            <td>@r.Category</td>
+                            <td>@r.Priority</td>
+                            <td>
+                                <span class="badge bg-secondary">@r.Status</span>
+                            </td>
+                            <td>@(string.IsNullOrWhiteSpace(r.RequestedBy) ? "-" : r.RequestedBy)</td>
+                            <td class="text-secondary">@r.CreatedAt.ToLocalTime().ToString("yyyy-MM-dd HH:mm")</td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

@@ -1,0 +1,119 @@
+@model MaintenanceWebApi.ViewModels.Admin.AdminDashboardVm
+@{
+    ViewData["Title"] = "Admin Dashboard";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="d-flex align-items-center justify-content-between mb-3">
+    <div>
+        <h1 class="h4 mb-0">Admin • Dashboard</h1>
+        <div class="text-secondary small">Generated: @Model.GeneratedAtUtc.ToLocalTime().ToString("yyyy-MM-dd HH:mm")</div>
+    </div>
+    <div class="d-flex gap-2">
+        <a class="btn btn-outline-secondary btn-sm" href="/admin/requests">Requests</a>
+        <a class="btn btn-outline-secondary btn-sm" href="/admin/users">Users</a>
+    </div>
+</div>
+
+<div class="row g-3 mb-3">
+    <div class="col-12 col-md-4">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <div class="text-secondary small">Total Requests</div>
+                <div class="display-6">@Model.TotalRequests</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-12 col-md-4">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <div class="text-secondary small">Open</div>
+                <div class="display-6">@Model.OpenRequests</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-12 col-md-4">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <div class="text-secondary small">Closed</div>
+                <div class="display-6">@Model.ClosedRequests</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-12 col-lg-6">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h2 class="h6 mb-3">By Status</h2>
+                <div class="table-responsive">
+                    <table class="table table-sm mb-0">
+                        <thead><tr><th>Status</th><th class="text-end">Count</th></tr></thead>
+                        <tbody>
+                        @foreach (var kv in Model.ByStatus.OrderByDescending(x => x.Value))
+                        {
+                            <tr><td>@kv.Key</td><td class="text-end">@kv.Value</td></tr>
+                        }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-lg-6">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h2 class="h6 mb-3">Aging (days)</h2>
+                <div class="table-responsive">
+                    <table class="table table-sm mb-0">
+                        <thead><tr><th>Bucket</th><th class="text-end">Count</th></tr></thead>
+                        <tbody>
+                            <tr><td>0–2</td><td class="text-end">@Model.Age0to2</td></tr>
+                            <tr><td>3–7</td><td class="text-end">@Model.Age3to7</td></tr>
+                            <tr><td>8–30</td><td class="text-end">@Model.Age8to30</td></tr>
+                            <tr><td>31+</td><td class="text-end">@Model.Age31Plus</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="card shadow-sm mt-3">
+            <div class="card-body">
+                <h2 class="h6 mb-3">By Priority</h2>
+                <div class="table-responsive">
+                    <table class="table table-sm mb-0">
+                        <thead><tr><th>Priority</th><th class="text-end">Count</th></tr></thead>
+                        <tbody>
+                        @foreach (var kv in Model.ByPriority.OrderByDescending(x => x.Value))
+                        {
+                            <tr><td>@kv.Key</td><td class="text-end">@kv.Value</td></tr>
+                        }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h2 class="h6 mb-3">By Category</h2>
+                <div class="table-responsive">
+                    <table class="table table-sm mb-0">
+                        <thead><tr><th>Category</th><th class="text-end">Count</th></tr></thead>
+                        <tbody>
+                        @foreach (var kv in Model.ByCategory.OrderByDescending(x => x.Value))
+                        {
+                            <tr><td>@kv.Key</td><td class="text-end">@kv.Value</td></tr>
+                        }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

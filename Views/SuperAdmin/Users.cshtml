@@ -1,0 +1,62 @@
+@using MaintenanceWebApi.Models.Entities
+@model List<User>
+@{
+    ViewData["Title"] = "Users";
+    var q = ViewBag.Q as string;
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<h3>Users</h3>
+
+@if (TempData["Ok"] is string ok)
+{
+    <div class="alert alert-success">@ok</div>
+}
+@if (TempData["Err"] is string err)
+{
+    <div class="alert alert-danger">@err</div>
+}
+
+<form method="get" class="mb-3 d-flex gap-2">
+    <input class="form-control" name="q" value="@q" placeholder="Search name/email..." />
+    <button class="btn btn-dark">Search</button>
+    <a class="btn btn-outline-secondary" href="/sa/users">Clear</a>
+</form>
+
+<table class="table table-sm table-striped align-middle">
+    <thead>
+        <tr>
+            <th>Id</th>
+            <th>Tenant</th>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Role</th>
+            <th>Active</th>
+            <th style="width: 240px;">Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+    @foreach (var u in Model)
+    {
+        <tr>
+            <td>@u.Id</td>
+            <td>@(u.Tenant?.Name ?? $"TenantId={u.TenantId}")</td>
+            <td>@u.FullName</td>
+            <td>@u.Email</td>
+            <td>@u.Role</td>
+            <td>@(u.IsActive ? "Yes" : "No")</td>
+            <td class="d-flex gap-2">
+                <a class="btn btn-sm btn-outline-primary" href="/sa/users/@u.Id/edit">Edit</a>
+                <form method="post" action="/sa/users/@u.Id/toggle">
+                    @Html.AntiForgeryToken()
+                    <button class="btn btn-sm @(u.IsActive ? "btn-outline-danger" : "btn-outline-success")"
+                            type="submit"
+                            onclick="return confirm('Are you sure?');">
+                        @(u.IsActive ? "Deactivate" : "Activate")
+                    </button>
+                </form>
+            </td>
+        </tr>
+    }
+    </tbody>
+</table>

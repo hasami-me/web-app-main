@@ -1,0 +1,82 @@
+@using MaintenanceWebApi.Helpers
+@model IEnumerable<MaintenanceWebApi.Models.Entities.InventoryItem>
+@{
+    ViewData["Title"] = "Admin • Inventory Items";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    var tenantSlug = (string?)ViewData["tenantSlug"] ?? "";
+}
+
+<div class="d-flex align-items-center justify-content-between mb-3">
+    <div>
+        <h1 class="h5 mb-0">Inventory Items</h1>
+        <div class="text-secondary small">Manage item catalogue</div>
+    </div>
+    <div class="d-flex gap-2">
+        <a class="btn btn-dark btn-sm" href="@Context.TenantPath("admin/inventory/items/new")">+ New Item</a>
+        <a class="btn btn-outline-secondary btn-sm" href="@Context.TenantPath("admin/dashboard")">Back</a>
+    </div>
+</div>
+
+@if (TempData["Ok"] is string ok)
+{
+    <div class="alert alert-success">@ok</div>
+}
+@if (TempData["Err"] is string err)
+{
+    <div class="alert alert-danger">@err</div>
+}
+
+<div class="card">
+    <div class="table-responsive">
+        <table class="table table-sm table-striped mb-0">
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>SKU</th>
+                    <th>Category</th>
+                    <th>Unit</th>
+                    <th class="text-end">Reorder</th>
+                    <th>Status</th>
+                    <th style="width:180px"></th>
+                </tr>
+            </thead>
+            <tbody>
+            @foreach (var x in Model)
+            {
+                <tr>
+                    <td class="fw-semibold">@x.Name</td>
+                    <td>@(x.Sku ?? "-")</td>
+                    <td>@(x.Category ?? "-")</td>
+                    <td>@x.Unit</td>
+                    <td class="text-end">@x.ReorderLevel</td>
+                    <td>
+                        @if (x.IsActive)
+                        {
+                            <span class="badge bg-success">Active</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-secondary">Inactive</span>
+                        }
+                    </td>
+                    <td class="text-end">
+                        <a class="btn btn-outline-secondary btn-sm"
+                           href="@Context.TenantPath($"admin/inventory/items/{x.Id}/edit")">Edit</a>
+
+                        @if (x.IsActive)
+                        {
+                            <form class="d-inline" method="post" action="@Context.TenantPath($"admin/inventory/items/{x.Id}/deactivate")">
+                                @Html.AntiForgeryToken()
+                                <button class="btn btn-outline-danger btn-sm"
+                                        onclick="return confirm('Deactivate this item?');">
+                                    Deactivate
+                                </button>
+                            </form>
+                        }
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+</div>

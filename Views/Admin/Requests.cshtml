@@ -1,0 +1,157 @@
+@using MaintenanceWebApi.Helpers
+@model MaintenanceWebApi.ViewModels.Admin.AdminRequestsIndexVm
+@{
+    ViewData["Title"] = "Admin - Requests";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="d-flex align-items-center justify-content-between mb-3">
+    <div>
+        <h1 class="h4 mb-0">Admin • Requests</h1>
+        <div class="text-secondary small">Total shown: @Model.Requests.Count</div>
+    </div>
+    <div class="d-flex gap-2">
+        <a class="btn btn-outline-secondary btn-sm" href="@Context.TenantPath("requests")">User View</a>
+        <a class="btn btn-primary btn-sm" href="@Context.TenantPath("requests/new")">New Request</a>
+    </div>
+</div>
+
+@if (TempData["Ok"] is string ok)
+{
+    <div class="alert alert-success">@ok</div>
+}
+@if (TempData["Err"] is string err)
+{
+    <div class="alert alert-danger">@err</div>
+}
+
+<form method="get" action="@Context.TenantPath("admin/requests")" class="row g-2 align-items-end mb-3">
+    <div class="col-12 col-md-4">
+        <label class="form-label">Search</label>
+        <input class="form-control" name="q" value="@Model.Q" placeholder="Title, description, location..." />
+    </div>
+
+    <div class="col-12 col-md-2">
+        <label class="form-label">Status</label>
+        <select class="form-select" name="status">
+            <option value="">All</option>
+            @foreach (var s in Model.StatusOptions)
+            {
+                <option value="@s" selected="@(s == Model.Status)">@s</option>
+            }
+        </select>
+    </div>
+
+    <div class="col-12 col-md-2">
+        <label class="form-label">Priority</label>
+        <select class="form-select" name="priority">
+            <option value="">All</option>
+            @foreach (var p in Model.PriorityOptions)
+            {
+                <option value="@p" selected="@(p == Model.Priority)">@p</option>
+            }
+        </select>
+    </div>
+
+    <div class="col-12 col-md-2">
+        <label class="form-label">Category</label>
+        <select class="form-select" name="category">
+            <option value="">All</option>
+            @foreach (var c in Model.CategoryOptions)
+            {
+                <option value="@c" selected="@(c == Model.Category)">@c</option>
+            }
+        </select>
+    </div>
+
+    <div class="col-12 col-md-2 d-flex gap-2">
+        <button class="btn btn-dark w-100" type="submit">Filter</button>
+        <a class="btn btn-outline-secondary w-100" href="@Context.TenantPath("admin/requests")">Reset</a>
+    </div>
+</form>
+
+<div class="card shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th style="width:90px;">ID</th>
+                    <th>Title</th>
+                    <th style="width:140px;">Status</th>
+                    <th style="width:140px;">Priority</th>
+                    <th style="width:160px;">Category</th>
+                    <th style="width:220px;">Requested By</th>
+                    <th style="width:240px;">Assign / Actions</th>
+                    <th style="width:170px;">Created</th>
+                    <th style="width:170px;">Tenant</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.Requests.Count == 0)
+                {
+                    <tr>
+                        <td colspan="8" class="text-center text-secondary py-4">No requests found.</td>
+                    </tr>
+                }
+                else
+                {
+                    foreach (var r in Model.Requests)
+                    {
+                        <tr>
+                            <td class="text-muted">
+                                <a href="@Context.TenantPath($"admin/requests/{r.Id}")" class="fw-semibold text-decoration-none">
+                                    #@r.Id
+                                </a>
+                            </td>
+
+                            <td>
+                                <div class="fw-semibold">@r.Title</div>
+                                @if (!string.IsNullOrWhiteSpace(r.Location))
+                                {
+                                    <div class="text-secondary small">@r.Location</div>
+                                }
+                                <a class="small" href="@Context.TenantPath($"requests/{r.Id}")">Open (user view)</a>
+                            </td>
+
+                            <td><span class="badge bg-secondary">@r.Status</span></td>
+                            <td>@r.Priority</td>
+                            <td>@r.Category</td>
+                            <td>@(string.IsNullOrWhiteSpace(r.RequestedBy) ? "-" : r.RequestedBy)</td>
+
+                            <td>
+                                <!-- Assign -->
+                                <form method="post" action="@Context.TenantPath($"admin/requests/{r.Id}/assign")" class="d-flex gap-2 mb-2">
+                                    @Html.AntiForgeryToken()
+                                    <select class="form-select form-select-sm" name="AssignedToUserId">
+                                        <option value="" selected="@(r.AssignedToUserId == null)">Unassigned</option>
+                                        @foreach (var u in Model.AssignableUsers)
+                                        {
+                                            <option value="@u.Id" selected="@(u.Id == r.AssignedToUserId)">@u.Label</option>
+                                        }
+                                    </select>
+                                    <button class="btn btn-outline-primary btn-sm" type="submit">Assign</button>
+                                </form>
+
+                                <!-- Status -->
+                                <form method="post" action="@Context.TenantPath($"admin/requests/{r.Id}/status")" class="d-flex gap-2">
+                                    @Html.AntiForgeryToken()
+                                    <select class="form-select form-select-sm" name="NewStatus">
+                                        @foreach (var s in Model.StatusOptions)
+                                        {
+                                            <option value="@s" selected="@(s == r.Status)">@s</option>
+                                        }
+                                    </select>
+                                    <button class="btn btn-dark btn-sm" type="submit">Save</button>
+                                </form>
+                            </td>
+
+                            <td class="text-secondary">@r.CreatedAt.ToLocalTime().ToString("yyyy-MM-dd HH:mm")</td>
+                            <td>@r.TenantName</td>
+
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

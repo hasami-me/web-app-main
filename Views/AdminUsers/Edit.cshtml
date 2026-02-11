@@ -1,0 +1,25 @@
+@using MaintenanceWebApi.Helpers
+@model MaintenanceWebApi.ViewModels.Admin.EditUserVm
+@{
+    ViewData["Title"] = "Edit User";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+<h1 class="h4 mb-3">Edit User</h1>
+<form method="post" action="@Context.TenantPath($"admin/users/{Model.Id}/edit")">
+    @Html.AntiForgeryToken()
+    <input type="hidden" asp-for="Id" />
+    <input asp-for="FullName" class="form-control mb-2" />
+    <input asp-for="Email" class="form-control mb-2" />
+    <select asp-for="Role" class="form-select mb-2">
+        @foreach (var r in Model.RoleOptions)
+        {
+            <option value="@r" selected="@(r == Model.Role)">@r</option>
+        }
+    </select>
+    <div class="form-check mb-2">
+        <input asp-for="IsActive" class="form-check-input" />
+        <label asp-for="IsActive" class="form-check-label">Active</label>
+    </div>
+    <input asp-for="NewPassword" type="password" class="form-control mb-2" placeholder="New password (optional)" />
+    <button class="btn btn-dark">Save</button>
+</form>

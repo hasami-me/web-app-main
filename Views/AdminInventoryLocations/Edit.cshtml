@@ -1,0 +1,55 @@
+@using MaintenanceWebApi.Helpers
+@model MaintenanceWebApi.Models.Entities.InventoryLocation
+@{
+    ViewData["Title"] = "Admin • Edit Location";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="d-flex align-items-center justify-content-between mb-3">
+    <div>
+        <h1 class="h5 mb-0">Edit Inventory Location</h1>
+        <div class="text-secondary small">@Model.Name</div>
+    </div>
+    <a class="btn btn-outline-secondary btn-sm" href="@Context.TenantPath("admin/inventory/locations")">Back</a>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <form method="post">
+            @Html.AntiForgeryToken()
+
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label class="form-label">Name</label>
+                    <input class="form-control" asp-for="Name" />
+                    <span class="text-danger small" asp-validation-for="Name"></span>
+                </div>
+
+                <div class="col-md-3">
+                    <label class="form-label">Code (optional)</label>
+                    <input class="form-control" asp-for="Code" />
+                    <span class="text-danger small" asp-validation-for="Code"></span>
+                </div>
+
+                <div class="col-md-3">
+                    <label class="form-label">Active?</label>
+                    <select class="form-select" asp-for="IsActive">
+                        <option value="true">Yes</option>
+                        <option value="false">No</option>
+                    </select>
+                </div>
+
+                <div class="col-12">
+                    <label class="form-label">Address (optional)</label>
+                    <input class="form-control" asp-for="Address" />
+                    <span class="text-danger small" asp-validation-for="Address"></span>
+                </div>
+            </div>
+
+            <div class="mt-4 d-flex gap-2">
+                <button class="btn btn-dark">Save Changes</button>
+                <a class="btn btn-outline-secondary" href="@Context.TenantPath("admin/inventory/locations")">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>

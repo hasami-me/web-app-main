@@ -1,0 +1,99 @@
+@model MaintenanceWebApi.ViewModels.User.UserDashboardVm
+@{
+    ViewData["Title"] = "Dashboard";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="d-flex align-items-center justify-content-between mb-3">
+    <div>
+        <h1 class="h4 mb-0">My Dashboard</h1>
+        <div class="text-secondary small">Welcome, @Model.UserName</div>
+    </div>
+    <a class="btn btn-primary btn-sm" href="/requests/new">New Request</a>
+</div>
+
+<div class="row g-3 mb-3">
+    <div class="col-12 col-md-4">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <div class="text-secondary small">Total Requests</div>
+                <div class="fs-3 fw-semibold">@Model.TotalRequests</div>
+                <div class="text-secondary small">Open: @Model.OpenRequests • Completed: @Model.CompletedRequests</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-md-4">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <div class="text-secondary small">Performance</div>
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <div class="fw-semibold">@Model.AvgFirstResponseHours.ToString("0.0")h</div>
+                        <div class="text-secondary small">Avg first response</div>
+                    </div>
+                    <div>
+                        <div class="fw-semibold">@Model.AvgResolutionHours.ToString("0.0")h</div>
+                        <div class="text-secondary small">Avg resolution</div>
+                    </div>
+                </div>
+                <hr/>
+                <div class="text-secondary small">Overdue (SLA)</div>
+                <div class="text-danger small">First response: <strong>@Model.OverdueFirstResponse</strong> • Resolution: <strong>@Model.OverdueResolution</strong></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-md-4">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <div class="text-secondary small">Quality</div>
+                <div class="fs-3 fw-semibold">@Model.AvgRating.ToString("0.0")</div>
+                <div class="text-secondary small">Avg rating (out of 5)</div>
+                <hr/>
+                <div class="text-secondary small">Feedback rate</div>
+                <div class="fw-semibold">@Model.FeedbackRatePercent.ToString("0")%</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-body">
+        <div class="fw-semibold mb-2">Recent Requests</div>
+        @if (Model.RecentRequests.Count == 0)
+        {
+            <div class="text-secondary">No requests yet.</div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table table-sm align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Title</th>
+                            <th>Priority</th>
+                            <th>Status</th>
+                            <th>Created</th>
+                            <th>Completed</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var r in Model.RecentRequests)
+                        {
+                            <tr>
+                                <td><a href="/requests/@r.Id">@r.Id</a></td>
+                                <td>@r.Title</td>
+                                <td>@r.Priority</td>
+                                <td>@r.Status</td>
+                                <td>@r.CreatedAt.ToLocalTime().ToString("yyyy-MM-dd HH:mm")</td>
+                                <td>@(r.CompletedAt.HasValue ? r.CompletedAt.Value.ToLocalTime().ToString("yyyy-MM-dd HH:mm") : "-")</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>
