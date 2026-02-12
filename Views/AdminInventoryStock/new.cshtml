@@ -1,0 +1,77 @@
+@using MaintenanceWebApi.Helpers
+@using MaintenanceWebApi.Models.Entities
+@{
+    ViewData["Title"] = "Admin • Add Stock";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    var locations = ViewBag.Locations as List<InventoryLocation> ?? new();
+    var items = ViewBag.Items as List<InventoryItem> ?? new();
+}
+
+<div class="d-flex align-items-center justify-content-between mb-3">
+    <div>
+        <h1 class="h5 mb-0">Add Stock</h1>
+        <div class="text-secondary small">Add quantities to a location (creates stock + logs movement)</div>
+    </div>
+    <a class="btn btn-outline-secondary btn-sm" href="@Context.TenantPath("admin/inventory/stock")">Back</a>
+</div>
+
+@if (TempData["Ok"] is string ok) { <div class="alert alert-success">@ok</div> }
+@if (TempData["Err"] is string err) { <div class="alert alert-danger">@err</div> }
+
+<div class="card">
+    <div class="card-body">
+        <form method="post">
+            @Html.AntiForgeryToken()
+
+            <div class="row g-3">
+                <div class="col-md-5">
+                    <label class="form-label">Location</label>
+                    <select class="form-select" name="inventoryLocationId" required>
+                        <option value="">-- Select Location --</option>
+                        @foreach (var loc in locations)
+                        {
+                            <option value="@loc.Id">@loc.Name</option>
+                        }
+                    </select>
+                </div>
+
+                <div class="col-md-5">
+                    <label class="form-label">Item</label>
+                    <select class="form-select" name="inventoryItemId" required>
+                        <option value="">-- Select Item --</option>
+                        @foreach (var it in items)
+                        {
+                            <option value="@it.Id">@it.Name (@it.Unit)</option>
+                        }
+                    </select>
+                </div>
+
+                <div class="col-md-2">
+                    <label class="form-label">Quantity</label>
+                    <input class="form-control" name="quantity" type="number" step="0.01" min="0.01" required />
+                </div>
+
+                <div class="col-md-4">
+                    <label class="form-label">Unit Cost (optional)</label>
+                    <input class="form-control" name="unitCost" type="number" step="0.01" />
+                </div>
+
+                <div class="col-md-4">
+                    <label class="form-label">Reference (optional)</label>
+                    <input class="form-control" name="reference" placeholder="Invoice / Supplier ref" />
+                </div>
+
+                <div class="col-md-4">
+                    <label class="form-label">Note (optional)</label>
+                    <input class="form-control" name="note" placeholder="e.g., new purchase restock" />
+                </div>
+            </div>
+
+            <div class="mt-4 d-flex gap-2">
+                <button class="btn btn-dark">Add Stock</button>
+                <a class="btn btn-outline-secondary" href="@Context.TenantPath("admin/inventory/stock")">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>

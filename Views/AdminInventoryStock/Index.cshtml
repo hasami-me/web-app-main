@@ -1,4 +1,8 @@
 @using MaintenanceWebApi.Helpers
+@{
+    var rows = Model ?? Enumerable.Empty<MaintenanceWebApi.Models.Entities.InventoryStock>();
+}
+
 @model IEnumerable<MaintenanceWebApi.Models.Entities.InventoryStock>
 @{
     ViewData["Title"] = "Admin • Stock";
@@ -15,7 +19,7 @@
         <div class="text-secondary small">Balances per client location</div>
     </div>
     <div class="d-flex gap-2">
-        <a class="btn btn-dark btn-sm" href="@Context.TenantPath("admin/inventory/movements/new")">+ New Movement</a>
+        <a class="btn btn-dark btn-sm" href="@Context.TenantPath("admin/inventory/stock/new")">+ Add Stock</a>
         <a class="btn btn-outline-secondary btn-sm" href="@Context.TenantPath("admin/dashboard")">Back</a>
     </div>
 </div>
@@ -55,7 +59,7 @@
                 </tr>
             </thead>
             <tbody>
-            @if (!Model.Any())
+                @if (!rows.Any())
             {
                 <tr>
                     <td colspan="6" class="text-center text-secondary py-4">
@@ -65,7 +69,8 @@
             }
             else
             {
-                foreach (var row in Model)
+                @foreach (var row in rows)
+
                 {
                     <tr>
                         <td>@row.InventoryLocation?.Name</td>

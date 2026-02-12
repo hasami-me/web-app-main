@@ -23,6 +23,8 @@ builder.Host.UseSerilog();
 // Add services to the container
 builder.Services.AddControllersWithViews();
 builder.Services.AddRazorPages();
+builder.Services.AddScoped<IInventoryStockService, InventoryStockService>();
+
 
 // -----------------------
 // Tenancy (scoped)
@@ -200,7 +202,6 @@ app.UseAuthentication();
 app.UseMiddleware<TenantResolutionMiddleware>();
 app.UseAuthorization();
 
-// Map endpoints (do this ONCE)
 
 // Health check endpoint (no tenant required)
 app.MapGet("/health", () => Results.Ok(new { status = "Healthy", timestamp = DateTime.UtcNow }));
